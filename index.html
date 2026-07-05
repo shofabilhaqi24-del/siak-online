@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login Sistem SIAK</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+</head>
+<body class="bg-gray-100 font-sans min-h-screen flex flex-col justify-center items-center p-4">
+
+    <div class="text-center mb-6 space-y-2">
+        <div class="mx-auto h-14 w-14 bg-blue-600 rounded-2xl flex items-center justify-center shadow-md text-white">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-8 h-8">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 21h19.5m-18-10.5h16.5M2.25 9h19.5M4.5 21V9m15 12V9M6.75 21V9m10.5 12V9M9 21V9m6 12V9m-3 12V9" />
+            </svg>
+        </div>
+        <h2 class="text-lg font-extrabold text-gray-800 tracking-wider uppercase">PT NUSANTARA</h2>
+    </div>
+
+    <div class="w-full max-w-md bg-[#11459E] p-8 rounded-2xl shadow-xl border border-blue-800/20 text-white">
+        
+        <h3 class="text-3xl font-bold text-center mb-6 tracking-wide">Login</h3>
+
+        <div class="space-y-4">
+            <div>
+                <input type="text" id="username" placeholder="Username / Nama Karyawan" 
+                    class="w-full p-3 rounded-lg bg-white text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-400 font-medium transition-all text-sm">
+            </div>
+
+            <div>
+                <input type="password" id="password" placeholder="Password" 
+                    class="w-full p-3 rounded-lg bg-white text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-400 font-medium transition-all text-sm">
+            </div>
+
+            <div>
+                <select id="level" 
+                    class="w-full p-3 rounded-lg bg-white text-gray-700 font-medium focus:outline-none focus:ring-2 focus:ring-blue-400 transition-all text-sm cursor-pointer">
+                    <option value="" disabled selected class="text-gray-400">Pilih Level User</option>
+                    <option value="Admin" class="text-gray-800">Admin HR</option>
+                    <option value="Karyawan" class="text-gray-800">Karyawan</option>
+                </select>
+            </div>
+
+            <div class="flex items-center gap-2 pt-1">
+                <input type="checkbox" id="simpan-user" 
+                    class="w-4 h-4 rounded text-blue-600 focus:ring-blue-400 border-gray-300 bg-white cursor-pointer">
+                <label for="simpan-user" class="text-xs font-semibold text-gray-200 select-none cursor-pointer hover:text-white transition-colors">
+                    Simpan User
+                </label>
+            </div>
+
+            <div class="pt-2">
+                <button onclick="cekLogin()" 
+                    class="w-full bg-white text-[#11459E] hover:bg-gray-100 font-bold p-3 rounded-lg tracking-wide shadow-md transform active:scale-98 transition-all cursor-pointer text-sm">
+                    Login
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // Data master bawaan (default) jika LocalStorage kosong
+        const listKaryawanSIAKDefault = [
+            { nama: "Rian Wijaya", divisi: "Technology & IT" },
+            { nama: "Amalia Putri", divisi: "Data & Analytics" },
+            { nama: "Pedri", divisi: "Data & Analytics" },
+            { nama: "Siti Rahma", divisi: "Human Resources (HR)" },
+            { nama: "Nunung Nurajizah", divisi: "Marketing & Sales" },
+            { nama: "Jude Bellingham", divisi: "Operations" },
+            { nama: "Joshua Kimmich", divisi: "Technology & IT" },
+            { nama: "Martin Odegaard", divisi: "Finance & Accounting" },
+            { nama: "Casemiro", divisi: "Operations" },
+            { nama: "Harry Kane", divisi: "Marketing & Sales" },
+            { nama: "Thomas Muller", divisi: "Human Resources (HR)" },
+            { nama: "Niki Nicol", divisi: "Marketing & Sales" },
+            { nama: "Georgina", divisi: "Marketing & Sales" },
+            { nama: "Siti Aisyah", divisi: "Operations" }
+        ];
+
+        // Biar dinamis, ambil data karyawan aktif yang ada di LocalStorage admin
+        // Kalau belum ada data di LocalStorage, pakai data default di atas
+        let databaseMaster = JSON.parse(localStorage.getItem('siak_master_karyawan'));
+        let listKaryawanSIAK = [];
+
+        if (databaseMaster && databaseMaster.length > 0) {
+            // Mengambil nama dan divisi dari master data admin
+            listKaryawanSIAK = databaseMaster.map(k => ({ nama: k.nama, divisi: k.divisi }));
+        } else {
+            listKaryawanSIAK = listKaryawanSIAKDefault;
+        }
+
+        function cekLogin() {
+            const username = document.getElementById('username').value.trim();
+            const level = document.getElementById('level').value;
+
+            if(!username) {
+                alert("Mohon masukkan Username!");
+                return;
+            }
+
+            if(!level) {
+                alert("Pilih Level User terlebih dahulu (Admin atau Karyawan)!");
+                return;
+            }
+
+            if(level === "Admin") {
+                if(username.toLowerCase() === "admin") {
+                    alert(`Login Berhasil sebagai Admin! Mengalihkan ke Dashboard Utama...`);
+                    window.location.href = "admin.html"; 
+                } else {
+                    alert("Username Admin salah! Gunakan username: admin");
+                }
+            } else if(level === "Karyawan") {
+                // Mencari nama karyawan secara case-insensitive
+                const databaseKaryawan = listKaryawanSIAK.find(k => k.nama.toLowerCase() === username.toLowerCase());
+
+                if(databaseKaryawan) {
+                    // Simpan data session login karyawan ke LocalStorage
+                    localStorage.setItem('karyawan_login_nama', databaseKaryawan.nama);
+                    localStorage.setItem('karyawan_login_divisi', databaseKaryawan.divisi);
+
+                    alert(`Login Berhasil sebagai Karyawan (${databaseKaryawan.nama})! Mengalihkan ke Portal Mandiri...`);
+                    window.location.href = "karyawan.html"; 
+                } else {
+                    alert(`Nama Karyawan tidak terdaftar! Coba nama lain (contoh: Rian Wijaya atau Jude Bellingham)`);
+                }
+            }
+        }
+    </script>
+</body>
+</html>

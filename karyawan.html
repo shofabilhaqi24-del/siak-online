@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIAK - Portal Karyawan</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+</head>
+<body class="bg-gray-50 font-sans flex flex-col h-screen overflow-hidden">
+
+    <header class="bg-gray-900 text-white p-4 flex justify-between items-center shadow-md sticky top-0 z-50">
+        <div class="flex items-center gap-3">
+            <div class="h-8 w-8 bg-blue-600 rounded-lg flex items-center justify-center font-bold text-sm">S</div>
+            <div>
+                <h1 class="text-sm font-bold tracking-wider">SIAK PORTAL</h1>
+                <p class="text-[9px] text-blue-400 font-bold uppercase tracking-widest">PT. Nusantara</p>
+            </div>
+        </div>
+        <div class="flex items-center gap-4">
+            <div class="flex items-center gap-2">
+                <div class="text-right hidden sm:block">
+                    <p id="user-login-nama" class="text-xs font-semibold">Rian Wijaya</p>
+                    <p id="user-login-divisi" class="text-[10px] text-gray-400">Technology & IT</p>
+                </div>
+                <div id="user-login-initial" class="h-8 w-8 bg-blue-100 rounded-full flex items-center justify-center font-bold text-blue-600 text-xs border border-blue-200">RW</div>
+            </div>
+            <button onclick="logoutKaryawan()" class="bg-red-600 text-white font-bold p-2 rounded-lg text-xs flex items-center gap-1 cursor-pointer">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-4 h-4"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0 0 13.5 3h-6a2.25 2.25 0 0 0-2.25 2.25v13.5A2.25 2.25 0 0 0 7.5 21h6a2.25 2.25 0 0 0 2.25-2.25V15M12 9l-3 3m0 0l3 3m-3-3h12.75" /></svg>
+                <span class="hidden sm:inline">Logout</span>
+            </button>
+        </div>
+    </header>
+
+    <main class="flex-1 overflow-y-auto p-4 md:p-6 max-w-4xl mx-auto w-full space-y-6">
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-100 text-center flex flex-col justify-center">
+                <h3 class="text-gray-400 text-xs font-bold uppercase tracking-wider mb-1">Waktu Server</h3>
+                <div id="live-clock" class="text-3xl font-black text-gray-800 font-mono tracking-tight">00:00:00</div>
+                <p id="live-date" class="text-gray-400 text-[11px] mt-1 font-medium">Memuat Tanggal...</p>
+            </div>
+
+            <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-100 md:col-span-2 flex flex-col justify-between">
+                <div>
+                    <h3 class="text-sm font-bold text-gray-700 mb-1">Presensi Kehadiran Hari Ini</h3>
+                    <p id="absen-status" class="text-xs text-amber-500 font-medium">⚠️ Kamu belum melakukan absensi masuk.</p>
+                </div>
+                <div class="flex gap-3 mt-4">
+                    <button onclick="prosesAbsen('Masuk')" id="btn-masuk" class="w-full bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-sm py-3 px-4 rounded-xl transition-all shadow-md active:scale-95 cursor-pointer">Absen Masuk</button>
+                    <button onclick="prosesAbsen('Pulang')" id="btn-pulang" disabled class="w-full bg-gray-300 text-gray-500 font-bold text-sm py-3 px-4 rounded-xl">Absen Pulang</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+            <div class="bg-white p-4 rounded-xl border border-gray-100 shadow-sm text-center">
+                <p class="text-gray-400 text-[10px] font-bold uppercase tracking-wider">Hadir</p>
+                <h4 id="card-user-hadir" class="text-2xl font-black text-emerald-600 mt-1">0</h4>
+            </div>
+            <div class="bg-white p-4 rounded-xl border border-gray-100 shadow-sm text-center">
+                <p class="text-gray-400 text-[10px] font-bold uppercase tracking-wider">Sakit</p>
+                <h4 id="card-user-sakit" class="text-2xl font-black text-blue-500 mt-1">0</h4>
+            </div>
+            <div class="bg-white p-4 rounded-xl border border-gray-100 shadow-sm text-center">
+                <p class="text-gray-400 text-[10px] font-bold uppercase tracking-wider">Izin</p>
+                <h4 id="card-user-izin" class="text-2xl font-black text-amber-500 mt-1">0</h4>
+            </div>
+            <div class="bg-white p-4 rounded-xl border border-gray-100 shadow-sm text-center">
+                <p class="text-gray-400 text-[10px] font-bold uppercase tracking-wider">Alpa / Absen</p>
+                <h4 id="card-user-alpa" class="text-2xl font-black text-red-500 mt-1">0</h4>
+            </div>
+        </div>
+
+        <div class="flex border-b border-gray-200 text-sm font-medium">
+            <button onclick="switchTab('riwayat')" id="tab-riwayat" class="py-2.5 px-4 text-blue-600 border-b-2 border-blue-600 font-bold cursor-pointer">📊 Riwayat Bulan Ini</button>
+            <button onclick="switchTab('form-cuti')" id="tab-form-cuti" class="py-2.5 px-4 text-gray-500 hover:text-gray-700 font-semibold cursor-pointer">📅 Pengajuan Izin/Cuti</button>
+        </div>
+
+        <div>
+            <div id="pane-riwayat" class="space-y-4">
+                <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+                    <div class="p-4 bg-gray-50/50 border-b flex justify-between items-center">
+                        <span class="text-xs font-bold text-gray-600 uppercase tracking-wider">Log aktivitas - Juni 2026</span>
+                        <span id="label-user-persen" class="bg-blue-50 text-blue-700 text-xs font-bold px-2.5 py-1 rounded-full">Kehadiran: 0%</span>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-100 text-sm">
+                            <thead class="bg-gray-50/50 text-left text-xs font-semibold text-gray-400 uppercase">
+                                <tr><th class="px-6 py-3">Tanggal</th><th class="px-6 py-3">Jam Masuk</th><th class="px-6 py-3">Jam Pulang</th><th class="px-6 py-3">Status</th></tr>
+                            </thead>
+                            <tbody id="log-absensi-karyawan" class="divide-y divide-gray-100 text-gray-700"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div id="pane-form-cuti" class="hidden">
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-500 mb-1">Jenis Pengajuan</label>
+                            <select id="jenis-izin" class="w-full border border-gray-200 rounded-xl p-2.5 text-sm bg-gray-50 focus:ring-2 focus:ring-blue-500 outline-none">
+                                  <option value="Sakit">Sakit (Butuh Surat Dokter)</option>
+                                  <option value="Izin Mendesak">Izin Keperluan Mendesak</option>
+                                  <option value="Cuti Tahunan">Cuti Tahunan Karyawan</option>
+                                  <option value="Izin Pernikahan/Kedukaan">Izin Khusus (Nikah / Kedukaan)</option>
+                                  <option value="Cuti Melahirkan">Cuti Melahirkan / Mendampingi</option>
+                                  <option value="Dinas Luar">Dinas Luar / Tugas Kantor</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-500 mb-1">Tanggal Mulai</label>
+                            <input type="date" id="tanggal-izin" class="w-full border rounded-xl p-2.5 text-sm bg-gray-50 focus:ring-2 focus:ring-blue-500 outline-none">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-500 mb-1">Alasan Singkat</label>
+                        <textarea id="alasan-izin" rows="3" class="w-full border rounded-xl p-2.5 text-sm bg-gray-50 focus:ring-2 focus:ring-blue-500 outline-none"></textarea>
+                    </div>
+                    <div class="flex justify-end"><button onclick="kirimFormIzin()" class="bg-blue-600 text-white font-semibold text-sm px-6 py-2.5 rounded-xl cursor-pointer hover:bg-blue-700">Kirim Dokumen</button></div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="bg-white border-t p-3 text-center text-[10px] text-gray-400 font-mono">SIAK PORTAL MOBILE v1.0 &copy; 2026</footer>
+
+    <script>
+        // Ambil nama & divisi dari session login (akan di-set oleh halaman login.html nanti)
+        const namaLogin = localStorage.getItem('karyawan_login_nama') || "Rian Wijaya";
+        const divisiLogin = localStorage.getItem('karyawan_login_divisi') || "Technology & IT";
+
+        // Ambil data master karyawan dari LocalStorage (terintegrasi dengan halaman admin)
+        let daftarKaryawanMaster = JSON.parse(localStorage.getItem('siak_master_karyawan')) || [];
+        // Cari data rekap khusus untuk user yang sedang login
+        let userStats = daftarKaryawanMaster.find(k => k.nama === namaLogin) || { nama: namaLogin, divisi: divisiLogin, rekap: { hadir: 0, sakit: 0, izin: 0, alpa: 0 } };
+
+        // KOORDINAT KANTOR PT. NUSANTARA (Contoh Default: UNIS Tangerang)
+        const KANTOR_LAT = -6.1764;
+        const KANTOR_LNG = 106.6329;
+        const RADIUS_MAKSIMAL_METER = 50; // Radius batas absen masuk (50 meter)
+
+        // Rumus matematika Haversine untuk hitung jarak koordinat GPS (satuan meter)
+        function hitungJarakMeter(lat1, lon1, lat2, lon2) {
+            const R = 6371e3; 
+            const phi1 = lat1 * Math.PI/180;
+            const phi2 = lat2 * Math.PI/180;
+            const deltaPhi = (lat2-lat1) * Math.PI/180;
+            const deltaLambda = (lon2-lon1) * Math.PI/180;
+
+            const a = Math.sin(deltaPhi/2) * Math.sin(deltaPhi/2) +
+                      Math.cos(phi1) * Math.cos(phi2) *
+                      Math.sin(deltaLambda/2) * Math.sin(deltaLambda/2);
+            const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+
+            return R * c; 
+        }
+
+        function setProfilKaryawan() {
+            document.getElementById('user-login-nama').innerText = namaLogin;
+            document.getElementById('user-login-divisi').innerText = divisiLogin;
+            document.getElementById('user-login-initial').innerText = namaLogin.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
+            
+            // Cek status cuti resmi dari admin
+            let dataCutiLokal = JSON.parse(localStorage.getItem('shared_cuti_list')) || [];
+            let sedangCuti = dataCutiLokal.some(c => c.nama === namaLogin && c.status === "Disetujui");
+
+            if (sedangCuti) {
+                document.getElementById('absen-status').innerText = "📅 Status: Kamu sedang dalam masa CUTI resmi yang disetujui HR.";
+                document.getElementById('absen-status').className = "text-xs text-blue-600 font-bold";
+                document.getElementById('btn-masuk').disabled = true;
+                document.getElementById('btn-masuk').className = "w-full bg-gray-200 text-gray-400 font-bold text-sm py-3 px-4 rounded-xl cursor-not-allowed";
+                return;
+            }
+
+            // Validasi status tombol absen harian
+            let dataLogLokal = JSON.parse(localStorage.getItem('siak_status_absen_v2')) || [];
+            if (dataLogLokal.some(l => l.nama === namaLogin)) {
+                let logSaya = dataLogLokal.find(l => l.nama === namaLogin);
+                document.getElementById('absen-status').innerHTML = `🎉 Selesai! Kamu telah mengisi absen hari ini (${logSaya.status}). <button onclick="resetDemoAbsen()" class="ml-2 bg-blue-100 text-blue-700 px-2 py-0.5 rounded-md text-[10px] font-bold border border-blue-300 cursor-pointer">🔄 Reset Demo</button>`;
+                document.getElementById('absen-status').className = "text-xs text-blue-600 font-bold";
+                document.getElementById('btn-masuk').className = "w-full bg-gray-200 text-gray-400 font-bold text-sm py-3 px-4 rounded-xl cursor-not-allowed";
+                document.getElementById('btn-masuk').disabled = true;
+            }
+            hitungDanRenderBoxStats();
+            renderTabelRiwayatSaya();
+        }
+
+        function hitungDanRenderBoxStats() {
+            let dataLogLokal = JSON.parse(localStorage.getItem('siak_status_absen_v2')) || [];
+            let totalHadir = userStats.rekap.hadir;
+            
+            if (dataLogLokal.some(l => l.nama === namaLogin)) totalHadir = userStats.rekap.hadir + 1;
+
+            let totalHari = totalHadir + userStats.rekap.sakit + userStats.rekap.izin + userStats.rekap.alpa;
+            let rasio = totalHari > 0 ? Math.round((totalHadir / totalHari) * 100) : 0;
+
+            document.getElementById('card-user-hadir').innerText = totalHadir;
+            document.getElementById('card-user-sakit').innerText = userStats.rekap.sakit;
+            document.getElementById('card-user-izin').innerText = userStats.rekap.izin;
+            document.getElementById('card-user-alpa').innerText = userStats.rekap.alpa;
+            document.getElementById('label-user-persen').innerText = `Kehadiran: ${rasio}%`;
+        }
+
+        function renderTabelRiwayatSaya() {
+            const tbody = document.getElementById('log-absensi-karyawan');
+            if(!tbody) return;
+            
+            let dataLogLokal = JSON.parse(localStorage.getItem('siak_status_absen_v2')) || [];
+            let logSaya = dataLogLokal.filter(l => l.nama === namaLogin);
+            
+            const skrg = new Date();
+            const tglStr = skrg.toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' });
+
+            let htmlHTML = "";
+            
+            logSaya.forEach(l => {
+                let badgeWarna = l.status === "Terlambat" ? "bg-amber-50 text-amber-700" : "bg-emerald-50 text-emerald-700";
+                htmlHTML += `
+                    <tr class="hover:bg-gray-50 border-b border-gray-100">
+                        <td class="px-6 py-3.5 font-medium">${tglStr}</td>
+                        <td class="px-6 py-3.5 text-gray-500 font-mono">${l.jam}</td>
+                        <td class="px-6 py-3.5 text-gray-400 font-mono">-</td>
+                        <td class="px-6 py-3.5"><span class="${badgeWarna} font-semibold text-xs px-2 py-0.5 rounded-full">${l.status}</span></td>
+                    </tr>
+                `;
+            });
+
+            htmlHTML += `
+                <tr class="hover:bg-gray-50 border-b border-gray-100 text-gray-400">
+                    <td class="px-6 py-3.5 font-medium">04 Juni 2026</td>
+                    <td class="px-6 py-3.5 font-mono">07:52 WIB</td>
+                    <td class="px-6 py-3.5 font-mono">17:02 WIB</td>
+                    <td class="px-6 py-3.5"><span class="bg-gray-100 text-gray-500 font-semibold text-xs px-2 py-0.5 rounded-full">Tepat Waktu</span></td>
+                </tr>
+            `;
+            tbody.innerHTML = htmlHTML;
+        }
+
+        function updateClock() {
+            const sekarang = new Date();
+            document.getElementById('live-clock').innerText = sekarang.toLocaleTimeString('id-ID');
+            document.getElementById('live-date').innerText = grandpaDate = sekarang.toLocaleDateString('id-ID', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+        }
+        setInterval(updateClock, 1000); updateClock();
+
+        function switchTab(tabTarget) {
+            const btnRiwayat = document.getElementById('tab-riwayat');
+            const btnFormCuti = document.getElementById('tab-form-cuti');
+            
+            if(tabTarget === 'riwayat') {
+                document.getElementById('pane-riwayat').classList.remove('hidden'); 
+                document.getElementById('pane-form-cuti').classList.add('hidden');
+                btnRiwayat.className = "py-2.5 px-4 text-blue-600 border-b-2 border-blue-600 font-bold cursor-pointer";
+                btnFormCuti.className = "py-2.5 px-4 text-gray-500 hover:text-gray-700 font-semibold cursor-pointer";
+            } else {
+                document.getElementById('pane-riwayat').classList.add('hidden'); 
+                document.getElementById('pane-form-cuti').classList.remove('hidden');
+                btnFormCuti.className = "py-2.5 px-4 text-blue-600 border-b-2 border-blue-600 font-bold cursor-pointer";
+                btnRiwayat.className = "py-2.5 px-4 text-gray-500 hover:text-gray-700 font-semibold cursor-pointer";
+            }
+        }
+
+        function prosesAbsen(tipe) {
+            if(tipe === 'Masuk') {
+                if (!navigator.geolocation) {
+                    return alert("Browser Anda tidak mendukung deteksi GPS.");
+                }
+
+                document.getElementById('absen-status').innerText = "⏳ Sedang memverifikasi lokasi GPS Anda...";
+                document.getElementById('absen-status').className = "text-xs text-blue-500 font-medium";
+
+                navigator.geolocation.getCurrentPosition(
+                    function (position) {
+                        const userLat = position.coords.latitude;
+                        const userLng = position.coords.longitude;
+
+                        // Cek jarak posisi karyawan dengan koordinat kantor
+                        const jarak = hitungJarakMeter(userLat, userLng, KANTOR_LAT, KANTOR_LNG);
+
+                        if (jarak > RADIUS_MAKSIMAL_METER) {
+                            document.getElementById('absen-status').innerText = `❌ Gagal! Anda berada di luar radius kantor (${Math.round(jarak)} meter dari kantor). Maksimal radius 50 meter!`;
+                            document.getElementById('absen-status').className = "text-xs text-red-600 font-bold";
+                            return; 
+                        }
+
+                        // JIKA LOLOS RADIUS GPS, LANJUTKAN PROSES LOG ABSEN
+                        const waktuSekarang = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + " WIB";
+                        let jamConfigHR = localStorage.getItem('siak_config_masuk') || "08:00";
+                        let jamSekarangString = new Date().toTimeString().substring(0, 5); 
+                        
+                        let statusKehadiran = "Hadir";
+                        if (jamSekarangString > jamConfigHR) {
+                            statusKehadiran = "Terlambat";
+                        }
+
+                        document.getElementById('absen-status').innerText = `✅ Berhasil Absen MASUK (${statusKehadiran}) pada pukul ${waktuSekarang}.`;
+                        document.getElementById('absen-status').className = statusKehadiran === "Terlambat" ? "text-xs text-amber-600 font-bold" : "text-xs text-emerald-600 font-bold";
+                        
+                        document.getElementById('btn-masuk').disabled = true;
+                        document.getElementById('btn-masuk').className = "w-full bg-gray-200 text-gray-400 font-bold text-sm py-3 px-4 rounded-xl cursor-not-allowed";
+                        document.getElementById('btn-pulang').disabled = false;
+                        document.getElementById('btn-pulang').className = "w-full bg-red-500 text-white font-bold text-sm py-3 px-4 rounded-xl shadow-md cursor-pointer";
+                        
+                        let dataLogLokal = JSON.parse(localStorage.getItem('siak_status_absen_v2')) || [];
+                        dataLogLokal.push({ nama: namaLogin, jam: waktuSekarang, status: statusKehadiran });
+                        localStorage.setItem('siak_status_absen_v2', JSON.stringify(dataLogLokal));
+                        
+                        setProfilKaryawan();
+                    },
+                    function (error) {
+                        document.getElementById('absen-status').innerText = "❌ Gagal mendeteksi lokasi. Mohon izinkan akses lokasi (GPS) pada browser Anda!";
+                        document.getElementById('absen-status').className = "text-xs text-red-600 font-bold";
+                        alert("Error GPS: " + error.message);
+                    },
+                    { enableHighAccuracy: true }
+                );
+            } else {
+                document.getElementById('btn-pulang').disabled = true;
+                document.getElementById('btn-pulang').className = "w-full bg-gray-200 text-gray-400 font-bold text-sm py-3 px-4 rounded-xl cursor-not-allowed";
+                alert("Terima kasih, selamat beristirahat!");
+                setProfilKaryawan();
+            }
+        }
+
+        function resetDemoAbsen() {
+            let dataLogLokal = JSON.parse(localStorage.getItem('siak_status_absen_v2')) || [];
+            dataLogLokal = dataLogLokal.filter(l => l.nama !== namaLogin);
+            localStorage.setItem('siak_status_absen_v2', JSON.stringify(dataLogLokal));
+            
+            document.getElementById('btn-masuk').disabled = false;
+            document.getElementById('btn-masuk').className = "w-full bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-sm py-3 px-4 rounded-xl transition-all shadow-md active:scale-95 cursor-pointer";
+            document.getElementById('absen-status').innerText = "⚠️ Kamu belum melakukan absensi masuk.";
+            document.getElementById('absen-status').className = "text-xs text-amber-500 font-medium";
+            
+            setProfilKaryawan();
+        }
+
+        function kirimFormIzin() {
+            const jenis = document.getElementById('jenis-izin').value;
+            const tanggal = document.getElementById('tanggal-izin').value;
+            const alasan = document.getElementById('alasan-izin').value;
+            if(!tanggal || !alasan) return alert('Mohon lengkapi tanggal dan alasan!');
+
+            let dataCutiLokal = JSON.parse(localStorage.getItem('shared_cuti_list')) || [];
+            dataCutiLokal.push({ nama: namaLogin, jenis, tanggal, alasan, status: "Pending" });
+            localStorage.setItem('shared_cuti_list', JSON.stringify(dataCutiLokal));
+            alert("Sukses mengirim pengajuan cuti ke Admin!");
+            
+            document.getElementById('tanggal-izin').value = "";
+            document.getElementById('alasan-izin').value = "";
+            switchTab('riwayat');
+        }
+
+        function logoutKaryawan() {
+            if(confirm("Apakah kamu yakin ingin keluar dari Portal Karyawan?")) window.location.href = "index.html";
+        }
+
+        setProfilKaryawan();
+    </script>
+</body>
+</html>
